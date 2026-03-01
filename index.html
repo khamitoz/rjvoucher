@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ZEUS Voucher Generator</title>
+
+<!-- Google Font -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+    body {
+        font-family: 'Inter', sans-serif;
+        background: #ffffff;
+        padding: 20px;
+        max-width: 600px;
+        margin: auto;
+    }
+
+    h2 {
+        text-align: center;
+        font-weight: 700;
+        margin-bottom: 20px;
+    }
+
+    .input-group {
+        margin-bottom: 18px;
+    }
+
+    label {
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    input {
+        width: 100%;
+        padding: 10px;
+        font-size: 15px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        margin-top: 6px;
+    }
+
+    button {
+        width: 100%;
+        padding: 14px;
+        margin-top: 10px;
+        background: #000;
+        color: #fff;
+        border: 0;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    button:hover {
+        opacity: 0.8;
+    }
+
+    /* Voucher PDF layout */
+    .voucher {
+        border: 1px solid #000;
+        padding: 18px;
+        text-align: center;
+        width: 47%;
+        height: 140px;
+        display: inline-block;
+        margin: 5px;
+        border-radius: 6px;
+    }
+
+    .wifi {
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .code {
+        font-size: 26px;
+        font-weight: 700;
+        margin: 15px 0;
+    }
+
+    .period {
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+</style>
+
+</head>
+<body>
+
+<h2>ZEUS Voucher Generator</h2>
+
+<div class="input-group">
+    <label>WiFi Name</label>
+    <input id="wifi" placeholder="EX: ZEUS WIFI">
+</div>
+
+<div class="input-group">
+    <label>Period / Duration</label>
+    <input id="period" placeholder="EX: 1Hour, 1Day, 30Minutes">
+</div>
+
+<div class="input-group">
+    <label>Voucher Count</label>
+    <input type="number" id="count" value="20">
+</div>
+
+<div class="input-group">
+    <label>Code Length (lowercase + numbers)</label>
+    <input type="number" id="length" value="7">
+</div>
+
+<button onclick="generatePDF()">Generate PDF</button>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script>
+function randomCode(len) {
+    const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
+    let out = "";
+    for (let i = 0; i < len; i++) out += chars[Math.floor(Math.random() * chars.length)];
+    return out;
+}
+
+async function generatePDF() {
+    const wifi = document.getElementById("wifi").value.trim();
+    const period = document.getElementById("period").value.trim();
+    const count = parseInt(document.getElementById("count").value);
+    const length = parseInt(document.getElementById("length").value);
+
+    if (!wifi || !period || !count) {
+        alert("Please fill all fields.");
+        return;
+    }
+
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF("p", "mm", "a4");
+
+    let x = 10, y = 10;
+    let perRow = 2;
+    let cardW = 95;
+    let cardH = 45;
+    let printed = 0;
+
+    for (let i = 0; i < count; i++) {
+        let code = randomCode(length);
+
+        pdf.setLineWidth(0.3);
+        pdf.rect(x, y, cardW, cardH);
+
+        pdf.setFontSize(10);
+        pdf.text(wifi, x + cardW / 2, y + 8, { align: "center" });
+
+        pdf.setFontSize(20);
+        pdf.text(code, x + cardW / 2, y + 25, { align: "center" });
+
+        pdf.setFontSize(10);
+        pdf.text(period, x + cardW / 2, y + 38, { align: "center" });
+
+        printed++;
+
+        x += cardW + 5;
+
+        if (printed % perRow === 0) {
+            x = 10;
+            y += cardH + 5;
+        }
+
+        if (y + cardH > 287) {
+            pdf.addPage();
+            x = 10;
+            y = 10;
+        }
+    }
+
+    pdf.save("vouchers.pdf");
+}
+</script>
+
+</body>
+</html>
